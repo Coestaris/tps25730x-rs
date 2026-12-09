@@ -10,23 +10,54 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  host:
+    name: x86-64 Linux
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install Rust
-        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --target thumbv6m-none-eabi
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --target x86_64-unknown-linux-gnu
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Run Clippy
-        run: cargo clippy --locked --all-targets --all-features -- -D warnings
-      - name: Run tests
-        run: cargo test --locked --all-features
-      - name: Build for a bare-metal target
-        run: cargo build --locked --lib --target thumbv6m-none-eabi
+        run: cargo clippy --locked --target x86_64-unknown-linux-gnu --all-targets --all-features -- -D warnings
+      - name: Run tests with default features
+        run: cargo test --locked --target x86_64-unknown-linux-gnu
+      - name: Run tests with all features
+        run: cargo test --locked --target x86_64-unknown-linux-gnu --all-features
       - name: Build documentation
         run: cargo doc --locked --no-deps --all-features
         env:
           RUSTDOCFLAGS: -D warnings
+
+  cortex-m0:
+    name: Cortex-M0 bare metal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --component clippy --target thumbv6m-none-eabi
+      - name: Run Clippy
+        run: cargo clippy --locked --lib --target thumbv6m-none-eabi --all-features -- -D warnings
+      - name: Build with default features
+        run: cargo build --locked --lib --target thumbv6m-none-eabi
+      - name: Build with all features
+        run: cargo build --locked --lib --target thumbv6m-none-eabi --all-features
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --version 0.23.0 --locked
+      - name: Audit dependencies
+        run: cargo audit
