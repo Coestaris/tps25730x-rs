@@ -1,4 +1,5 @@
 //! Device-specific register maps and drivers.
 
-mod tps25730d;
-mod tps25730s;
+mod tps25730;
+
+pub use tps25730::TPS25730;

@@ -1,6 +1,0 @@
-/// Register maps for the TI TPS25730S and TPS25730D.
-manifest Tps25730x {
-    register-address-type: u8,
-    default-byte-order: LE,
-    default-access: RW,
-}

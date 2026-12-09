@@ -1,0 +1,87 @@
+/// Register maps for the TI TPS25730S and TPS25730D.
+manifest Tps25730x {
+    register-address-type: u8,
+    default-byte-order: LE,
+    default-access: RW,
+
+    /// USB PD capabilities: a count followed by seven raw 32-bit PDOs.
+    /// A PDO's interpretation depends on its supply type.
+    fieldset Capabilities {
+        size-bytes: 29,
+        /// Number of valid PDOs, from zero to seven.
+        field num_valid_pdos 2:0 -> uint,
+        /// First PDO.
+        field pdo_1 39:8 -> uint,
+        /// Second PDO.
+        field pdo_2 71:40 -> uint,
+        /// Third PDO.
+        field pdo_3 103:72 -> uint,
+        /// Fourth PDO.
+        field pdo_4 135:104 -> uint,
+        /// Fifth PDO.
+        field pdo_5 167:136 -> uint,
+        /// Sixth PDO.
+        field pdo_6 199:168 -> uint,
+        /// Seventh PDO.
+        field pdo_7 231:200 -> uint,
+    },
+
+    /// Accepted source PDO and properties from the source's first PDO.
+    fieldset ActiveContractPdo {
+        size-bytes: 6,
+        /// The PDO selected and accepted for the active contract.
+        field active_pdo 31:0 -> uint,
+        /// Bits 29:20 of the source's first PDO.
+        field first_pdo_control_bits 41:32 -> uint,
+    },
+
+    /// Request data object for the active contract.
+    fieldset ActiveContractRdo {
+        size-bytes: 4,
+        /// Maximum or minimum operating value, depending on the request.
+        field max_min_operating 9:0 -> uint,
+        /// Operating value, whose units depend on the PDO type.
+        field operating 19:10 -> uint,
+        /// Unchunked extended messages are supported.
+        field unchunked_supported 23 -> bool,
+        /// USB suspend is not supported.
+        field no_usb_suspend 24 -> bool,
+        /// USB communications are supported.
+        field usb_comm_capable 25 -> bool,
+        /// Requested capability cannot be met.
+        field capability_mismatch 26 -> bool,
+        /// GiveBack flag.
+        field give_back 27 -> bool,
+        /// Position of the requested PDO.
+        field object_position 30:28 -> uint,
+    },
+
+    /// Four-byte task command. A zero value indicates task completion.
+    fieldset Command {
+        size-bytes: 4,
+        /// Raw four-character command, with the first character in the low byte.
+        field command 31:0 -> uint,
+    },
+    /// Shared register map for the TI TPS25730S and TPS25730D.
+    device Tps25730 {
+        // TPS25730 Technical Reference Manual (SLVUCJ7), sections 2 and 3.
+        // Register data excludes the I2C byte-count prefix.
+        // The command and source-capabilities addresses are also used by TI's
+        // TPS25730 example in TexasInstruments/usb-pd/common/tps25730.h.
+        /// Four-character task command register. See TRM chapter 3.
+        register command { address: 0x08, fields: Command },
+        /// Source capabilities received from the port partner.
+        /// The address is documented by TI; the shared PDO layout is inferred
+        /// from TI's example and requires confirmation on TPS25730 hardware.
+        register rx_source_caps { address: 0x30, access: RO, fields: Capabilities },
+        /// Sink capabilities received from the port partner.
+        register rx_sink_caps { address: 0x31, access: RO, fields: Capabilities },
+        /// Sink capabilities to transmit. Writes have no immediate effect;
+        /// the controller can update the register before sending capabilities.
+        register tx_sink_caps { address: 0x33, fields: Capabilities },
+        /// PDO for the active contract, plus source properties.
+        register active_contract_pdo { address: 0x34, access: RO, fields: ActiveContractPdo },
+        /// RDO for the active contract.
+        register active_contract_rdo { address: 0x35, access: RO, fields: ActiveContractRdo },
+    },
+}
