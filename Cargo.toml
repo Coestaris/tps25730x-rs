@@ -1,0 +1,40 @@
+[package]
+name = "tps25730x"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Platform-agnostic Rust driver for TI TPS25730S and TPS25730D USB Type-C PD controllers"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/Coestaris/tps25730x-rs"
+keywords = ["usb-pd", "usb-c", "i2c", "embedded-hal"]
+categories = ["embedded", "hardware-support", "no-std"]
+include = ["/src", "/tests", "/build.rs", "/registers", "/README.md", "/LICENSE"]
+
+[dependencies]
+device-driver = { version = "2.2", default-features = false }
+defmt = { version = "1", optional = true }
+
+[build-dependencies]
+device-driver-core = "=2.2.0"
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+correctness = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+panic_in_result_fn = "deny"
+pedantic = "deny"
+perf = "deny"
+suspicious = "deny"
+style = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+
+[features]
+defmt = ["dep:defmt", "device-driver/defmt"]
